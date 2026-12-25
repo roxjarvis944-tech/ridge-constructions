@@ -1,0 +1,61 @@
+# Render reads this file and builds the service from it, so there is nothing
+# to fill in by hand except the database connection string and the cron key.
+#
+#   Render → New → Blueprint → point it at this repository.
+
+services:
+  - type: web
+    name: ridge-pms
+    runtime: node
+    plan: starter          # free works too; it sleeps when idle and wakes slowly
+    region: singapore      # the closest to Ludhiana that Render offers
+    buildCommand: npm ci --omit=dev
+    startCommand: node server/index.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: TZ
+        value: Asia/Kolkata
+      - key: DB_POOL_MAX
+        value: "5"
+      - key: DATABASE_URL
+        sync: false        # paste Neon's connection string in the dashboard
+      - key: CRON_SECRET
+        sync: false        # make one up; the cron job below uses the same one
+
+      # Post. Leave these empty and nothing is emailed — the system works as
+      # it does now and says so in the log. Fill them in and the supplier's
+      # purchase order, each role's daily summary and the data archive all
+      # start arriving. See SETUP.md.
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: DIGEST_HOUR
+        value: "9" 
+
+  # The hourly job. It replaces the Apps Script triggers, and unlike them you
+  # can see it, run it by hand, and read its log.
+  - type: cron
+    name: ridge-pms-hourly
+    runtime: node
+    plan: starter
+    region: singapore
+    schedule: "7 * * * *"
+    buildCommand: npm ci --omit=dev
+    startCommand: node scripts/cron.js
+    envVars:
+      - key: TZ
+        value: Asia/Kolkata
+      - key: APP_URL
+        sync: false        # https://ridge-pms.onrender.com
+      - key: CRON_SECRET
+        sync: false        # the same value as the web service

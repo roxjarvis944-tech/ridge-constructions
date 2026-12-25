@@ -1,0 +1,285 @@
+/* ===================================================================
+ * The Mittal Pavers look, on Ridge Constructions' system.
+ *
+ * Measured off the real pages rather than guessed — the page
+ * background, the navy the text is set in, the blue of a focused
+ * field and the ring around it, the corner radii, the card shadow,
+ * the two typefaces, and the way the sidebar floats as a white card
+ * rather than filling the edge.
+ *
+ * Nothing in Index.html is touched. The page keeps its own stylesheet
+ * and this is laid over the top, so the Apps Script copy still runs
+ * exactly as it did and this comes off by deleting one file.
+ * =================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root{
+  --royal:#218FC4; --royal-light:#5FB3DC; --royal-dark:#174C78;
+  --ink:#153D63; --navy:#133A5E;
+  --accent:#FF8B1A;
+
+  --bg:#EEF3F7; --card:#FFFFFF;
+  --text:#173D60; --muted:#6B86A3; --border:#DFE9F1;
+
+  --tint-1:#F3F8FB; --tint-2:#EAF3FA; --tint-3:#E0EFFA;
+
+  --success:#0F9D58; --success-bg:#E6F6EE;
+  --warning:#E07B1A; --warning-bg:#FDF0E0;
+  --danger:#E0344B;  --danger-bg:#FDECEF;
+  --purple:#7C5CE0;  --purple-bg:#F0ECFC;
+  --pink:#E0457F;    --pink-bg:#FCEBF2;
+
+  --r-sm:10px; --r-md:14px; --r-lg:18px;
+  --shadow-card:0 1px 3px rgba(16,42,67,.06), 0 8px 24px rgba(16,42,67,.07);
+  --shadow-soft:0 1px 2px rgba(16,42,67,.05), 0 4px 14px rgba(16,42,67,.06);
+}
+
+/* ---------- Type ------------------------------------------------- */
+body, input, select, textarea, button, table{
+  font-family:'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+body{ color:var(--text); background:var(--bg); font-size:14px; }
+
+h1,h2,h3,h4, .topbar h2, .panel h3, .action-panel h3, .stat-card .value{
+  font-family:'Manrope','DM Sans',system-ui,sans-serif;
+  font-weight:800; letter-spacing:-.6px; color:var(--ink);
+}
+
+/* The small capitalised labels are set in a mono face, as theirs are. */
+.stat-card .label, table th, .scope-note, .field-note.caps{
+  font-family:'IBM Plex Mono', ui-monospace, monospace;
+  letter-spacing:.3px;
+}
+
+/* ---------- The shell -------------------------------------------- */
+.app{ background:var(--bg); }
+
+/* The sidebar is a white card that floats, not a dark edge. */
+.sidebar{
+  background:#fff;
+  color:var(--text);
+  margin:14px 0 14px 14px;
+  border-radius:var(--r-lg);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-soft);
+  height:calc(100vh - 28px);
+  position:sticky; top:14px;
+}
+.brand{ padding:20px 18px 14px; border-bottom:1px solid var(--border); }
+.brand h1{ font-size:18px; color:var(--ink); letter-spacing:-.5px; }
+.brand p{ color:var(--muted); font-size:11px; }
+.brand .dot{ background:linear-gradient(135deg,#FF9F3D,#F07B0C); }
+
+.nav{ padding:12px 10px; }
+/* A quiet heading over the list, as theirs has. */
+.nav::before{
+  content:'WORKSPACE';
+  display:block; padding:4px 10px 10px;
+  font-family:'IBM Plex Mono', ui-monospace, monospace;
+  font-size:10px; letter-spacing:1.2px; color:#9DB2C6;
+}
+.nav-item{
+  color:#4A6A88; font-size:13.5px; font-weight:500;
+  border-radius:var(--r-sm); padding:10px 12px; margin-bottom:2px;
+}
+.nav-item:hover{ background:var(--tint-1); transform:none; color:var(--ink); }
+.nav-item.active{
+  background:var(--tint-3); color:#1A6FA8; font-weight:700;
+  box-shadow:none; position:relative;
+}
+/* Their active row carries a small orange mark at the end. */
+.nav-item.active::after{
+  content:''; position:absolute; right:12px; top:50%;
+  width:6px; height:6px; margin-top:-3px; border-radius:50%;
+  background:var(--accent);
+}
+.nav-icon{ opacity:.85; }
+.sidebar-footer{ color:#9DB2C6; border-top:1px solid var(--border); }
+
+/* ---------- The bar across the top -------------------------------- */
+.topbar{
+  background:#fff;
+  border-bottom:1px solid var(--border);
+  box-shadow:0 2px 0 rgba(255,139,26,.55);   /* their thin orange rule */
+}
+.topbar h2{ font-size:20px; }
+.bell{ background:var(--tint-1); }
+.bell:hover{ background:var(--tint-3); }
+.bell-badge{ background:var(--accent); }
+
+/* ---------- The greeting panel, as their hero banner --------------- */
+.action-panel{
+  background:linear-gradient(118deg, #10345A 0%, #15558A 52%, #1E7FB4 100%);
+  border-radius:var(--r-lg);
+  box-shadow:0 10px 30px rgba(16,42,67,.22);
+  padding:26px 28px;
+}
+.action-panel h3{
+  color:#fff; font-size:30px; line-height:1.15; letter-spacing:-1px; margin-bottom:8px;
+}
+.action-panel .sub{ color:#BBD9EE; font-size:13px; }
+.action-item{
+  background:rgba(255,255,255,.14);
+  border-radius:11px;
+  backdrop-filter:blur(2px);
+}
+.action-item:hover{ background:rgba(255,255,255,.24); transform:none; }
+.action-item.high{ background:rgba(224,52,75,.30); border-left:3px solid #FF9BA8; }
+
+/* ---------- The figures across the top ---------------------------- */
+.stat-card{
+  border-radius:var(--r-md);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-soft);
+  padding:16px 18px 14px;
+}
+.stat-card:hover{ transform:translateY(-2px); box-shadow:var(--shadow-card); }
+.stat-card .label{ font-size:10.5px; color:#8299AE; font-weight:500; }
+.stat-card .value{ font-size:28px; margin-top:6px; }
+.stat-card .icon{ font-size:20px; }
+
+/* Theirs carry the colour underneath rather than on top. */
+.stat-card[class*="c"]{ border-top:none; }
+.stat-card.c1{ border-bottom:3px solid var(--royal); }
+.stat-card.c2{ border-bottom:3px solid var(--warning); }
+.stat-card.c3{ border-bottom:3px solid var(--purple); }
+.stat-card.c4{ border-bottom:3px solid var(--success); }
+.stat-card.c5{ border-bottom:3px solid var(--pink); }
+.stat-card.c6{ border-bottom:3px solid var(--danger); }
+.stat-card.c1 .value{ color:var(--royal-dark); }
+.stat-card.c2 .value{ color:var(--warning); }
+.stat-card.c3 .value{ color:var(--purple); }
+.stat-card.c4 .value{ color:var(--success); }
+.stat-card.c5 .value{ color:var(--pink); }
+.stat-card.c6 .value{ color:var(--danger); }
+
+/* ---------- Panels and tables ------------------------------------- */
+.panel, .card, .trk-card, .notif-panel, .modal{
+  border-radius:var(--r-md);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-soft);
+}
+.panel h3{ font-size:17px; letter-spacing:-.5px; }
+
+table th{
+  background:var(--tint-1);
+  color:#7B93AB;
+  font-weight:500;
+  text-transform:uppercase;
+  font-size:10.5px;
+  border-bottom:1px solid var(--border);
+}
+table tr:hover td{ background:var(--tint-1); }
+td, th{ border-color:var(--border); }
+
+/* ---------- Fields ------------------------------------------------- */
+input, select, textarea{
+  border-radius:var(--r-sm);
+  border:1px solid #CFE0EC;
+  background:#fff; color:var(--text);
+  padding:9px 11px;
+}
+input:focus, select:focus, textarea:focus{
+  outline:none; border-color:#2B8FC4;
+  box-shadow:0 0 0 3px rgba(43,143,196,.15);
+}
+label{ color:#55738F; font-weight:600; }
+
+/* ---------- Buttons ------------------------------------------------ */
+button, .btn{ border-radius:var(--r-sm); font-weight:600; }
+
+/* Their first action is orange; everything after it is quiet. */
+.btn-primary, .primary, button.primary, #loginBtn, .login-btn{
+  background:linear-gradient(135deg,#FF9A33,#F07B0C);
+  border:none; color:#fff;
+  box-shadow:0 2px 10px rgba(240,123,12,.30);
+}
+.btn-primary:hover, .primary:hover, #loginBtn:hover, .login-btn:hover{ filter:brightness(1.05); }
+.btn-ghost, .secondary{
+  background:#fff; border:1px solid #CFE0EC; color:var(--royal-dark);
+}
+.btn-ghost:hover, .secondary:hover{ background:var(--tint-1); }
+.pill, .badge, .chip, .tab{ border-radius:99px; font-weight:600; }
+
+/* A row of tabs, as their department bar is. */
+.tabs, .tab-row{
+  background:#fff; border:1px solid var(--border);
+  border-radius:var(--r-md); padding:6px; box-shadow:var(--shadow-soft);
+}
+.tab.active, .tab-active{
+  background:linear-gradient(135deg,#2B9BD0,#1E7FB4);
+  color:#fff; box-shadow:0 2px 8px rgba(33,143,196,.32);
+}
+
+/* ---------- The sign-in page --------------------------------------- */
+#loginScreen{
+  background:linear-gradient(165deg,#F6FAFC 0%, #EEF3F7 55%, #E7EEF4 100%);
+}
+#loginScreen .login-card{
+  border-radius:16px; border:1px solid #E3ECF4;
+  box-shadow:var(--shadow-card);
+}
+
+/* ---------- The build strip ---------------------------------------- */
+.build-strip, .version-strip{
+  background:var(--navy);
+  font-family:'IBM Plex Mono', ui-monospace, monospace;
+  letter-spacing:.2px;
+}
+
+/* ---------- Fixes found by looking at it ---------------------------- */
+
+/* The build strip is styled inline on the element itself and sets its own
+   colour when it has checked the version, so this has to insist. */
+#buildBanner{
+  background:var(--navy) !important;
+  color:#9FC2DC !important;
+  font-family:'IBM Plex Mono', ui-monospace, monospace !important;
+  letter-spacing:.2px;
+}
+
+/* The list of screens has to scroll inside the card, or the last few are
+   cut off at the bottom of a short window — which is exactly what happened. */
+.sidebar{ display:flex; flex-direction:column; overflow:hidden; }
+.nav{ flex:1 1 auto; overflow-y:auto; min-height:0; }
+.nav::-webkit-scrollbar{ width:6px; }
+.nav::-webkit-scrollbar-thumb{ background:#D6E3EE; border-radius:3px; }
+.sidebar-footer{ flex:0 0 auto; }
+
+/* The page sits below the fixed build strip. */
+.app{ padding-top:0; }
+
+/* ---------- Every figure card, wherever it is ---------------------- */
+/* The dashboard, the clock, the accounts screens and the trackers each
+   have their own class for what is the same thing: a label, a number and
+   a note. Theirs all carry the colour underneath, so these do too. */
+.ac-kpi, .kpi, .clk-kpi{
+  border-radius:var(--r-md);
+  border:1px solid var(--border);
+  border-left:1px solid var(--border);        /* theirs is not a left bar */
+  border-bottom:3px solid var(--royal);
+  box-shadow:var(--shadow-soft);
+  padding:15px 17px 13px;
+}
+.ac-kpi.good{ border-bottom-color:var(--success); border-left-color:var(--border); }
+.ac-kpi.warn{ border-bottom-color:var(--warning); border-left-color:var(--border); }
+.ac-kpi.bad{  border-bottom-color:var(--danger);  border-left-color:var(--border); }
+
+.ac-kpi .ac-kpi-label, .kpi .label{
+  font-family:'IBM Plex Mono', ui-monospace, monospace;
+  font-size:10.5px; font-weight:500; color:#8299AE; letter-spacing:.3px;
+}
+.ac-kpi .ac-kpi-value, .kpi .value{
+  font-family:'Manrope','DM Sans',sans-serif;
+  font-weight:800; letter-spacing:-.8px;
+  font-size:clamp(20px,2vw,28px); color:var(--ink);
+}
+.ac-kpi.good .ac-kpi-value{ color:var(--success); }
+.ac-kpi.warn .ac-kpi-value{ color:var(--warning); }
+.ac-kpi.bad  .ac-kpi-value{ color:var(--danger); }
+.ac-kpi .ac-kpi-note, .kpi .note{ color:#8299AE; }
+
+/* The strip at the top is fixed over everything, so the sidebar card has
+   to start below it or its last few entries fall off the screen. */
+.sidebar{ height:calc(100vh - 48px); top:34px; }

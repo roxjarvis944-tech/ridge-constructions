@@ -59,6 +59,32 @@ async function boot(){
   await sheets.loadAll();
   await gas.loadProps();
   APP = build();
+
+  // A database with nothing in it has never been set up, so set it up.
+  //
+  // `npm run setup` does this from a shell, but Render's free plan has no
+  // shell, and an install that cannot be finished is not an install. The
+  // guard is strict: not "looks empty", but no tabs at all. Once there is a
+  // single tab this never runs again, so it cannot touch an office's data.
+  if (Object.keys(sheets.BOOK).length === 0){
+    console.log('Empty database — building the tabs for the first time.');
+    sheets.beginRequest();
+    try {
+      const out = APP.setupEverything();
+      await sheets.flush();
+      (out && out.steps ? out.steps : []).forEach(function(s){ console.log('  - ' + s); });
+      await sheets.loadAll();
+      console.log('\nSign in with:');
+      console.log('   Login ID   ' + APP.SUPER_ADMIN_LOGIN_ID);
+      console.log('   Password   ' + APP.SUPER_ADMIN_PASSWORD);
+      console.log('\nChange that password the moment you are in.\n');
+    } catch (e){
+      // The service still comes up: a half-built install is easier to look at
+      // than one that will not start and says nothing.
+      console.error('First-time setup failed: ' + e.message);
+    }
+  }
+
   READY = true;
   console.log('Loaded ' + Object.keys(sheets.BOOK).length + ' tabs.');
 }

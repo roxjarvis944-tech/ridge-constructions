@@ -2,12 +2,31 @@
 # to fill in by hand except the database connection string and the cron key.
 #
 #   Render → New → Blueprint → point it at this repository.
+#
+# This is the free arrangement. Two things differ from the paid one:
+#
+#   1. The web service is on Render's free plan. It sleeps after fifteen
+#      minutes with nobody on it and takes about a minute to wake, so the
+#      first person each morning may wait. Everything else is the same.
+#
+#   2. Render has no free plan for cron jobs, so the hourly job is not here.
+#      The work still has to happen — the FMS sync, the daily summary, and
+#      raising what is past its hour. Have a free scheduler (cron-job.org,
+#      say) send this every hour instead:
+#
+#         POST https://YOUR-ADDRESS.onrender.com/cron
+#         Header:  X-Cron-Key: <the same CRON_SECRET set below>
+#
+#      That call also keeps the service awake through the working day.
+#
+# To go back to the paid arrangement later: change `plan: free` to
+# `plan: starter` and add the cron service back. SETUP.md has it.
 
 services:
   - type: web
     name: ridge-pms
     runtime: node
-    plan: starter          # free works too; it sleeps when idle and wakes slowly
+    plan: free
     region: singapore      # the closest to Ludhiana that Render offers
     buildCommand: npm ci --omit=dev
     startCommand: node server/index.js
@@ -23,12 +42,12 @@ services:
       - key: DATABASE_URL
         sync: false        # paste Neon's connection string in the dashboard
       - key: CRON_SECRET
-        sync: false        # make one up; the cron job below uses the same one
+        sync: false        # make one up; the scheduler above sends the same one
 
       # Post. Leave these empty and nothing is emailed — the system works as
       # it does now and says so in the log. Fill them in and the supplier's
-      # purchase order, each role's daily summary and the data archive all
-      # start arriving. See SETUP.md.
+      # purchase order, each role's daily summary, the data archive and the
+      # notices for what is past its hour all start arriving. See SETUP.md.
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT
@@ -40,22 +59,4 @@ services:
       - key: MAIL_FROM
         sync: false
       - key: DIGEST_HOUR
-        value: "9" 
-
-  # The hourly job. It replaces the Apps Script triggers, and unlike them you
-  # can see it, run it by hand, and read its log.
-  - type: cron
-    name: ridge-pms-hourly
-    runtime: node
-    plan: starter
-    region: singapore
-    schedule: "7 * * * *"
-    buildCommand: npm ci --omit=dev
-    startCommand: node scripts/cron.js
-    envVars:
-      - key: TZ
-        value: Asia/Kolkata
-      - key: APP_URL
-        sync: false        # https://ridge-pms.onrender.com
-      - key: CRON_SECRET
-        sync: false        # the same value as the web service
+        value: "9"
